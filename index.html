@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KDC Agency - Under Construction</title>
+    <style>
+        body {
+            background-color: #000;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            font-family: 'Courier New', Courier, monospace;
+            overflow: hidden;
+        }
+
+        h1 {
+            margin-top: 2rem;
+            font-size: 1.5rem;
+            text-align: center;
+            opacity: 0.8;
+            margin-bottom: 3rem;
+        }
+
+        #game {
+            border-bottom: 2px solid #555;
+            position: relative;
+            width: 800px;
+            height: 200px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        #dino {
+            width: 50px;
+            height: 50px;
+            background-color: #fff;
+            position: absolute;
+            bottom: 0;
+            left: 50px;
+        }
+
+        .cactus {
+            width: 30px;
+            height: 50px;
+            background-color: #f00; /* Red cactus for visibility */
+            position: absolute;
+            bottom: 0;
+            left: 800px;
+        }
+        
+        /* Simple styling to make red block look slightly more cactus-like or danger-like */
+        .cactus {
+             background: linear-gradient(to top, #ff4c4c, #b30000);
+             border-radius: 5px 5px 0 0;
+        }
+
+        #score {
+            font-size: 1.2rem;
+            color: #aaa;
+        }
+        
+        .instructions {
+            margin-top: 1rem;
+            color: #666;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game">
+        <div id="dino"></div>
+    </div>
+    
+    <div id="score">Score: 0</div>
+
+    <h1>Sorry, we zijn ook hier hard aan het coderen!</h1>
+    <p class="instructions">Druk op SPATIE of tik om te springen</p>
+
+    <script>
+        const dino = document.getElementById("dino");
+        const game = document.getElementById("game");
+        const scoreElement = document.getElementById("score");
+        let isJumping = false;
+        let score = 0;
+
+        function jump() {
+            if (isJumping) return;
+            isJumping = true;
+            
+            let position = 0;
+            let timerId = setInterval(function() {
+                // Move up
+                if (position >= 150) {
+                    clearInterval(timerId);
+                    
+                    // Move down
+                    let downTimerId = setInterval(function() {
+                        if (position === 0) {
+                            clearInterval(downTimerId);
+                            isJumping = false;
+                        }
+                        position -= 5; // Gravity
+                        dino.style.bottom = position + 'px';
+                    }, 20);
+                }
+                
+                position += 5; // Jump strength
+                dino.style.bottom = position + 'px';
+            }, 20);
+        }
+
+        function createCactus() {
+            const cactus = document.createElement('div');
+            cactus.classList.add('cactus');
+            game.appendChild(cactus);
+            
+            let cactusPosition = 800;
+            let randomTime = Math.random() * 4000 + 1000; // Random spawn time
+
+            let timerId = setInterval(function() {
+                if (cactusPosition < -30) {
+                    clearInterval(timerId);
+                    game.removeChild(cactus);
+                    score++;
+                    scoreElement.innerText = "Score: " + score;
+                } else if (cactusPosition > 50 && cactusPosition < 80 && parseInt(dino.style.bottom || 0) < 50) {
+                    // Collision
+                    clearInterval(timerId);
+                    alert("Game Over! Je score: " + score + ". Klik OK om opnieuw te beginnen."); // Alert is blocking, keeps it simple
+                    document.location.reload();
+                }
+
+                cactusPosition -= 10; // Speed
+                cactus.style.left = cactusPosition + 'px';
+            }, 20);
+
+            setTimeout(createCactus, randomTime);
+        }
+
+        document.addEventListener('keydown', function(event) {
+            if (event.code === 'Space') {
+                jump();
+            }
+        });
+        
+        document.addEventListener('touchstart', function() {
+             jump();
+        });
+        
+        document.addEventListener('click', function() {
+             jump();
+        });
+
+        createCactus();
+    </script>
+</body>
+</html>
